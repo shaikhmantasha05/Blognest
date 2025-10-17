@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # BlogNest 📝✨
 
 A beautiful, modern blogging platform with a feminine theme design.
@@ -79,3 +80,6 @@ BlogNest features a modern, feminine design with:
 ---
 
 *Built with ❤️ by Mantasha*
+=======
+# Blognest
+>>>>>>> f6f78ed882f47cdac9d11540191676641d67cb31
