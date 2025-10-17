@@ -1,0 +1,184 @@
+{% extends "base.html" %}
+
+{% block title %}Login - BlogNest{% endblock %}
+
+{% block content %}
+<div class="login-container">
+  <div class="login-header text-center mb-4">
+    <div class="login-icon">
+      <i class="fas fa-user-circle"></i>
+    </div>
+    <h2 class="login-title">Welcome Back!</h2>
+    <p class="login-subtitle">Sign in to your BlogNest account</p>
+  </div>
+  
+  <form method="POST" class="login-form" autocomplete="off" id="loginForm">
+    <div class="form-floating mb-3 input-group-animated">
+      <input type="email" class="form-control animated-input" id="email" name="email" placeholder="Enter your email address" autocomplete="off" value="" required>
+      <label for="email"><i class="fas fa-envelope me-2"></i>Email Address</label>
+      <div class="input-focus-line"></div>
+    </div>
+    
+    <div class="form-floating mb-4 input-group-animated">
+      <input type="password" class="form-control animated-input" id="password" name="password" placeholder="Enter your password" autocomplete="new-password" value="" required>
+      <label for="password"><i class="fas fa-lock me-2"></i>Password</label>
+      <div class="input-focus-line"></div>
+      <button type="button" class="password-toggle" onclick="togglePassword()">
+        <i class="fas fa-eye" id="passwordToggleIcon"></i>
+      </button>
+    </div>
+    
+    <button type="submit" class="btn btn-primary w-100 login-btn" id="loginBtn">
+      <span class="btn-text">Sign In</span>
+      <div class="btn-loader d-none">
+        <div class="spinner-border spinner-border-sm" role="status"></div>
+        <span class="ms-2">Signing in...</span>
+      </div>
+    </button>
+    
+    <div class="login-divider">
+      <span>or</span>
+    </div>
+    
+    
+    <div class="signup-prompt text-center mt-4">
+      <p class="mb-0">Don't have an account?</p>
+      <a href="{{ url_for('signup') }}" class="signup-link">
+        <i class="fas fa-user-plus me-1"></i>Create an account
+      </a>
+      <p class="mt-2 mb-0">Forgot your password?</p>
+      <a href="{{ url_for('reset_request') }}" class="signup-link">
+        <i class="fas fa-key me-1"></i>Reset password
+      </a>
+    </div>
+  </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<style>
+  .login-container {
+    max-width: 450px;
+    margin: 0 auto;
+    background: var(--white);
+    border-radius: 25px;
+    padding: 3rem 2.5rem;
+    box-shadow: 0 20px 60px var(--shadow-hover);
+    border: 2px solid var(--cream);
+    position: relative;
+    overflow: hidden;
+    animation: loginContainerFadeIn 1s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  }
+  
+  .login-icon {
+    font-size: 4rem;
+    background: linear-gradient(45deg, var(--primary-pink), var(--accent-coral));
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 1rem;
+  }
+  
+  .login-title {
+    font-family: 'Playfair Display', serif;
+    font-weight: 700;
+    font-size: 2.2rem;
+    margin-bottom: 0.5rem;
+    color: var(--text-dark);
+  }
+  
+  .login-subtitle {
+    color: var(--text-light);
+    font-size: 1rem;
+    margin-bottom: 0;
+  }
+  
+  .animated-input {
+    background: var(--white);
+    border: 2px solid var(--cream);
+    border-radius: 15px;
+    padding: 1rem 1.2rem;
+    transition: all 0.3s ease;
+    color: var(--text-dark);
+  }
+  
+  .animated-input:focus {
+    background: var(--white);
+    border-color: var(--primary-pink);
+    box-shadow: 0 0 0 0.25rem rgba(232, 165, 165, 0.15);
+  }
+  
+  .login-btn {
+    background: linear-gradient(45deg, var(--primary-pink), var(--accent-coral));
+    border: none;
+    border-radius: 15px;
+    padding: 1rem 2rem;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    color: var(--white);
+  }
+  
+  .login-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 15px 35px var(--shadow-hover);
+  }
+  
+  .password-toggle {
+    position: absolute;
+    right: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: var(--text-light);
+    cursor: pointer;
+    z-index: 3;
+    transition: color 0.3s ease;
+  }
+  
+  .password-toggle:hover {
+    color: var(--primary-pink);
+  }
+  
+  .login-divider {
+    text-align: center;
+    margin: 2rem 0;
+    color: var(--text-light);
+  }
+  
+  .forgot-password-link, .signup-link {
+    color: var(--primary-pink);
+    text-decoration: none;
+    font-weight: 500;
+    transition: all 0.3s ease;
+  }
+  
+  .forgot-password-link:hover, .signup-link:hover {
+    color: var(--accent-coral);
+    transform: translateY(-2px);
+  }
+</style>
+
+<script>
+  function togglePassword() {
+    const input = document.getElementById('password');
+    const icon = document.getElementById('passwordToggleIcon');
+    
+    if (input.type === 'password') {
+      input.type = 'text';
+      icon.classList.remove('fa-eye');
+      icon.classList.add('fa-eye-slash');
+    } else {
+      input.type = 'password';
+      icon.classList.remove('fa-eye-slash');
+      icon.classList.add('fa-eye');
+    }
+  }
+  
+  // Clear form fields on load
+  document.addEventListener('DOMContentLoaded', function() {
+    document.getElementById('email').value = '';
+    document.getElementById('password').value = '';
+  });
+</script>
+{% endblock %}

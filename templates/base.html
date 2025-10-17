@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}BlogNest{% endblock %}</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/feminine-theme.css') }}">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    /* Override any Bootstrap defaults to ensure beige background */
+    body {
+      background-color: var(--light-beige) !important;
+      background-image: none !important;
+    }
+    
+    /* Breadcrumb styling for beige theme */
+    .breadcrumb {
+      background: var(--white);
+      border: 1px solid var(--soft-beige);
+      border-radius: 10px;
+      padding: 12px 20px;
+      margin-bottom: 20px;
+    }
+    
+    .breadcrumb-item.active {
+      color: var(--primary-pink);
+      font-weight: 600;
+    }
+    
+    .breadcrumb-item a {
+      color: var(--text-dark);
+      text-decoration: none;
+      transition: color 0.3s ease;
+    }
+    
+    .breadcrumb-item a:hover {
+      color: var(--primary-pink);
+    }
+    
+    /* User dropdown styling for beige theme */
+    .dropdown-menu {
+      border-radius: 12px;
+      box-shadow: 0 10px 30px var(--shadow);
+      border: 1px solid var(--soft-beige);
+      margin-top: 8px;
+      background: var(--white);
+    }
+    
+    .dropdown-item {
+      border-radius: 8px;
+      margin: 2px 8px;
+      transition: all 0.3s ease;
+      color: var(--text-dark);
+    }
+    
+    .dropdown-item:hover {
+      background: var(--primary-pink);
+      color: var(--white);
+      transform: translateX(4px);
+    }
+    
+    /* Dropdown toggle text color */
+    .dropdown-toggle {
+      color: var(--text-dark) !important;
+    }
+    
+    /* Ensure consistent navigation height and spacing */
+    .navbar-nav {
+      min-height: 45px;
+      align-items: center;
+    }
+    
+    .navbar-nav .nav-item {
+      display: flex;
+      align-items: center;
+    }
+    
+    .navbar-collapse {
+      justify-content: flex-end;
+    }
+    
+    /* Mobile responsive */
+    @media (max-width: 991.98px) {
+      .navbar-nav .nav-link {
+        margin: 2px 0;
+        text-align: center;
+      }
+      
+      .navbar-nav {
+        min-height: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar navbar-expand-lg shadow-sm">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="{{ url_for('home') }}">BlogNest</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto">
+          <!-- Always show Home -->
+          <li class="nav-item">
+            <a class="nav-link {{ 'active' if request.endpoint == 'home' else '' }}" href="{{ url_for('home') }}">
+              <i class="fas fa-home me-1"></i>Home
+            </a>
+          </li>
+          
+          {% if session.user_id %}
+            <!-- Logged in user navigation -->
+            <li class="nav-item">
+              <a class="nav-link {{ 'active' if request.endpoint == 'dashboard' else '' }}" href="{{ url_for('dashboard') }}">
+                <i class="fas fa-tachometer-alt me-1"></i>Dashboard
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link {{ 'active' if request.endpoint == 'create' else '' }}" href="{{ url_for('create') }}">
+                <i class="fas fa-plus-circle me-1"></i>Create Post
+              </a>
+            </li>
+            <li class="nav-item dropdown">
+              <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown">
+                <i class="fas fa-user-circle me-1"></i>{{ session.get('name') }}
+              </a>
+              <ul class="dropdown-menu">
+                <li><a class="dropdown-item" href="{{ url_for('profile') }}"><i class="fas fa-user me-2"></i>My Profile</a></li>
+                <li><a class="dropdown-item" href="{{ url_for('dashboard') }}"><i class="fas fa-tachometer-alt me-2"></i>My Dashboard</a></li>
+                <li><a class="dropdown-item" href="{{ url_for('create') }}"><i class="fas fa-plus me-2"></i>Create New Post</a></li>
+                {% if session.get('is_admin') %}
+                <li><a class="dropdown-item" href="{{ url_for('admin_dashboard') }}"><i class="fas fa-shield-alt me-2"></i>Admin Dashboard</a></li>
+                {% endif %}
+                <li><hr class="dropdown-divider"></li>
+                <li><a class="dropdown-item" href="{{ url_for('logout') }}"><i class="fas fa-sign-out-alt me-2"></i>Logout</a></li>
+              </ul>
+            </li>
+          {% else %}
+            <!-- Guest user navigation -->
+            <li class="nav-item">
+              <a class="nav-link {{ 'active' if request.endpoint == 'login' else '' }}" href="{{ url_for('login') }}">
+                <i class="fas fa-sign-in-alt me-1"></i>Login
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link {{ 'active' if request.endpoint == 'signup' else '' }}" href="{{ url_for('signup') }}">
+                <i class="fas fa-user-plus me-1"></i>Sign Up
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link {{ 'active' if request.endpoint == 'admin_login' else '' }}" href="{{ url_for('admin_login') }}">
+                <i class="fas fa-lock me-1"></i>Admin
+              </a>
+            </li>
+          {% endif %}
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Breadcrumb -->
+  {% block breadcrumb %}
+  {% if request.endpoint != 'home' %}
+  <div class="container mt-3">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item">
+          <a href="{{ url_for('home') }}" class="text-decoration-none">
+            <i class="fas fa-home me-1"></i>Home
+          </a>
+        </li>
+        {% if request.endpoint == 'dashboard' %}
+          <li class="breadcrumb-item active">Dashboard</li>
+        {% elif request.endpoint == 'create' %}
+          <li class="breadcrumb-item active">Create Post</li>
+        {% elif request.endpoint == 'profile' %}
+          <li class="breadcrumb-item active">My Profile</li>
+        {% elif request.endpoint == 'login' %}
+          <li class="breadcrumb-item active">Login</li>
+        {% elif request.endpoint == 'signup' %}
+          <li class="breadcrumb-item active">Sign Up</li>
+        {% elif request.endpoint == 'view_post' %}
+          <li class="breadcrumb-item active">Post Details</li>
+        {% elif request.endpoint == 'edit' %}
+          <li class="breadcrumb-item"><a href="{{ url_for('dashboard') }}" class="text-decoration-none">Dashboard</a></li>
+          <li class="breadcrumb-item active">Edit Post</li>
+        {% endif %}
+      </ol>
+    </nav>
+  </div>
+  {% endif %}
+  {% endblock %}
+
+  <div class="container my-4">
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ 'danger' if category == 'error' else 'success' if category == 'success' else 'warning' if category == 'warning' else 'info' }} alert-dismissible fade show" role="alert">
+            <i class="fas fa-{{ 'exclamation-triangle' if category == 'error' else 'check-circle' if category == 'success' else 'exclamation-circle' if category == 'warning' else 'info-circle' }} me-2"></i>
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+    
+    <div class="page-content">
+      {% block content %}{% endblock %}
+    </div>
+  </div>
+
+  <!-- Main Footer -->
+  <footer class="footer mt-auto">
+    <div class="container">
+      <div class="row g-4">
+        <!-- BlogNest Info -->
+        <div class="col-lg-4 col-md-6">
+          <h5 class="footer-title mb-4">BlogNest</h5>
+          <p class="footer-text mb-3">Your personal blogging sanctuary where stories come to life. Share your thoughts, connect with readers, and build your digital presence.</p>
+          <div class="social-links">
+            <a href="#" class="social-link" aria-label="Facebook">
+              <i class="fab fa-facebook-f"></i>
+            </a>
+            <a href="#" class="social-link" aria-label="Twitter">
+              <i class="fab fa-twitter"></i>
+            </a>
+            <a href="#" class="social-link" aria-label="Instagram">
+              <i class="fab fa-instagram"></i>
+            </a>
+            <a href="#" class="social-link" aria-label="LinkedIn">
+              <i class="fab fa-linkedin-in"></i>
+            </a>
+            <a href="#" class="social-link" aria-label="Pinterest">
+              <i class="fab fa-pinterest-p"></i>
+            </a>
+          </div>
+        </div>
+        
+        <!-- Quick Links -->
+        <div class="col-lg-2 col-md-6">
+          <h5 class="footer-title mb-4">Quick Links</h5>
+          <ul class="footer-links">
+            <li><a href="{{ url_for('home') }}">Home</a></li>
+            {% if session.user_id %}
+              <li><a href="{{ url_for('dashboard') }}">Dashboard</a></li>
+              <li><a href="{{ url_for('create') }}">Write Blog</a></li>
+              <li><a href="{{ url_for('profile') }}">My Profile</a></li>
+            {% else %}
+              <li><a href="{{ url_for('login') }}">Login</a></li>
+              <li><a href="{{ url_for('signup') }}">Sign Up</a></li>
+            {% endif %}
+            <li><a href="#">About Us</a></li>
+          </ul>
+        </div>
+        
+        <!-- Categories -->
+        <div class="col-lg-2 col-md-6">
+          <h5 class="footer-title mb-4">Categories</h5>
+          <ul class="footer-links">
+            <li><a href="#">Technology</a></li>
+            <li><a href="#">Lifestyle</a></li>
+            <li><a href="#">Travel</a></li>
+            <li><a href="#">Food & Recipe</a></li>
+            <li><a href="#">Health</a></li>
+            <li><a href="#">Business</a></li>
+          </ul>
+        </div>
+        
+        <!-- Newsletter -->
+        <div class="col-lg-4 col-md-6">
+          <h5 class="footer-title mb-4">Stay Connected</h5>
+          <p class="footer-text mb-3">Subscribe to our newsletter and never miss the latest blog posts and updates.</p>
+          <form class="newsletter-form" onsubmit="return false;">
+            <div class="input-group">
+              <input type="email" class="form-control newsletter-input" placeholder="Enter your email" required>
+              <button class="btn btn-primary newsletter-btn" type="submit">
+                <i class="fas fa-paper-plane"></i>
+              </button>
+            </div>
+          </form>
+          <small class="text-muted mt-2 d-block">We respect your privacy. Unsubscribe at any time.</small>
+        </div>
+      </div>
+      
+      <!-- Bottom Footer -->
+      <hr class="footer-divider">
+      <div class="row align-items-center">
+        <div class="col-md-6">
+          <p class="footer-copyright mb-0">&copy; 2025 BlogNest. All rights reserved.</p>
+        </div>
+        <div class="col-md-6 text-md-end">
+          <div class="footer-links-inline">
+            <a href="#">Privacy Policy</a>
+            <span class="separator">•</span>
+            <a href="#">Terms of Service</a>
+            <span class="separator">•</span>
+            <a href="#">Contact</a>
+            <span class="separator">•</span>
+            <span class="designed-by">Designed by <span class="designer-name">Mantasha</span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  
+  <script>
+    // Enhanced navigation highlighting and consistency
+    document.addEventListener('DOMContentLoaded', function() {
+      // Ensure consistent navigation behavior
+      const currentPath = window.location.pathname;
+      const navLinks = document.querySelectorAll('.navbar-nav .nav-link:not(.dropdown-toggle)');
+      
+      // Function to update active states based on server-side logic
+      function updateActiveStates() {
+        navLinks.forEach(link => {
+          const href = link.getAttribute('href');
+          if (href && currentPath === href) {
+            link.classList.add('active');
+            
+            // Add pulse animation to active link
+            link.style.animation = 'navPulse 2s ease-in-out';
+          }
+        });
+      }
+      
+      // Initialize active states
+      updateActiveStates();
+      
+      // Prevent navigation jumping by ensuring consistent structure
+      const navbar = document.querySelector('.navbar');
+      if (navbar) {
+        navbar.style.minHeight = '70px';
+        navbar.style.display = 'flex';
+        navbar.style.alignItems = 'center';
+      }
+      
+      // Add smooth scrolling for anchor links
+      const anchorLinks = document.querySelectorAll('a[href^="#"]');
+      anchorLinks.forEach(link => {
+        link.addEventListener('click', function(e) {
+          e.preventDefault();
+          const target = document.querySelector(this.getAttribute('href'));
+          if (target) {
+            target.scrollIntoView({
+              behavior: 'smooth',
+              block: 'start'
+            });
+          }
+        });
+      });
+      
+      // Add loading states for navigation clicks
+      navLinks.forEach(link => {
+        link.addEventListener('click', function() {
+          if (this.getAttribute('href') && !this.getAttribute('href').startsWith('#')) {
+            this.innerHTML += ' <i class="fas fa-spinner fa-spin ms-1"></i>';
+          }
+        });
+      });
+      
+      // Auto-hide alerts after 5 seconds
+      const alerts = document.querySelectorAll('.alert');
+      alerts.forEach(alert => {
+        setTimeout(() => {
+          if (alert.parentNode) {
+            alert.style.animation = 'slideOutRight 0.5s ease forwards';
+            setTimeout(() => {
+              if (alert.parentNode) {
+                alert.remove();
+              }
+            }, 500);
+          }
+        }, 5000);
+      });
+    });
+    
+    // Add custom CSS animations
+    const style = document.createElement('style');
+    style.textContent = `
+      @keyframes navPulse {
+        0% { box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15); }
+        50% { box-shadow: 0 4px 16px rgba(255, 255, 255, 0.3); }
+        100% { box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15); }
+      }
+      
+      @keyframes slideOutRight {
+        from { opacity: 1; transform: translateX(0); }
+        to { opacity: 0; transform: translateX(100%); }
+      }
+      
+      .navbar-nav .nav-link.loading {
+        pointer-events: none;
+        opacity: 0.7;
+      }
+      
+      /* Page transition effect */
+      .page-content {
+        animation: fadeInUp 0.6s ease-out;
+      }
+      
+      @keyframes fadeInUp {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      
+      /* Breadcrumb hover effects */
+      .breadcrumb-item a:hover {
+        color: #667eea !important;
+        transform: translateX(2px);
+        transition: all 0.3s ease;
+      }
+    `;
+    document.head.appendChild(style);
+  </script>
+  
+  {% block scripts %}{% endblock %}
+</body>
+</html>
